@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Anchored - Anchor Issuer Portal</title>
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/pages.css">
+    <link rel="stylesheet" href="../css/utilities.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card" style="max-width: 550px;"> <div class="auth-header">
+                <div style="width: 80px; height: 80px; background: #EBF8FF; color: #2B6CB0; 
+                            border-radius: 50%; display: flex; align-items: center; 
+                            justify-content: center; margin: 0 auto 24px; font-size: 36px;">
+                    <i class="fas fa-fingerprint"></i>
+                </div>
+                <h1>Identity Anchored</h1>
+                <p>Your institutional DID has been generated</p>
+            </div>
+            
+            <div class="auth-body">
+                <div style="text-align: center; padding: 20px 0;">
+                    <div style="margin-bottom: 32px;">
+                        <h3 style="color: #311F5A; margin-bottom: 16px;">Registration Pending Approval</h3>
+                        <p style="color: #718096; margin-bottom: 24px; font-size: 14px; line-height: 1.6;">
+                            Your cryptographic identity is created. Access to the portal is restricted until the 
+                            <strong>Trust Anchor </strong> verifies your institutional credentials.
+                        </p>
+                        
+                        <div style="background: #F8F9FA; border-radius: 8px; padding: 24px; margin-bottom: 24px; text-align: left; border: 1px solid #E2E8F0;">
+                            <h4 style="color: #311F5A; margin-bottom: 16px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em;">Credential Summary:</h4>
+                            
+                            <div style="display: grid; gap: 16px; font-size: 14px;">
+                                <div>
+                                    <span style="color: #718096; display: block; margin-bottom: 4px;">Institution Name:</span>
+                                    <span style="color: #1A202C; font-weight: 600; font-size: 16px; display: block; word-wrap: break-word;" id="successInstitution"></span>
+                                </div>
+
+                                <div>
+                                    <span style="color: #718096; display: block; margin-bottom: 4px;">Admin Email:</span>
+                                    <span style="color: #1A202C; font-weight: 500;" id="successEmail"></span>
+                                </div>
+
+                                <div>
+                                    <span style="color: #718096; display: block; margin-bottom: 4px;">Decentralized ID (DID):</span>
+                                    <span style="color: #2D3748; font-family: 'Courier New', monospace; font-size: 12px; background: #EDF2F7; padding: 8px; border-radius: 4px; display: block; word-break: break-all; border: 1px dashed #CBD5E0;" id="successDID"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: #FFFBEB; border: 1px solid #F6E05E; 
+                                    border-radius: 8px; padding: 16px; margin-bottom: 32px; text-align: left;">
+                            <p style="color: #975A16; margin: 0; font-size: 13px; line-height: 1.5;">
+                                <i class="fas fa-exclamation-triangle" style="margin-right: 8px;"></i>
+                                <strong>Next Step:</strong> Our administrators will review your application. You will be able to log in once your status changes to <strong>'Verified'</strong>.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <a href="login.html" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt" style="margin-right: 8px;"></i>
+                            Return to Login
+                        </a>
+                        <p style="color: #A0AEC0; font-size: 12px;">
+                            Reference ID: <span id="refID"></span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../js/utils.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dataStr = sessionStorage.getItem('signup_data');
+            if (dataStr) {
+                const signupData = JSON.parse(dataStr);
+                
+                // Set text content
+                document.getElementById('successInstitution').textContent = signupData.institutionName || 'Institution';
+                
+                // Handle different field names for email if they vary
+                document.getElementById('successEmail').textContent = signupData.officialEmail || signupData.email || '';
+                document.getElementById('successDID').textContent = signupData.did || 'did:ethr:...';
+                
+                // Generate a random Reference ID for the UI
+                document.getElementById('refID').textContent = 'REQ-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            } else {
+                window.location.href = 'signup.html';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Governance Portal</title>
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/pages.css">
+    <link rel="stylesheet" href="../css/utilities.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body style="background: #1a202c;"> <div class="auth-container">
+        <div class="auth-card" style="border-top: 5px solid #3182ce;">
+            <div class="auth-header">
+                <div style="font-size: 40px; margin-bottom: 10px;">⚖️</div>
+                <h1>Governance Access</h1>
+                <p>Trust Anchor Authentication Required</p>
+            </div>
+            
+            <div class="auth-body">
+                <form id="adminLoginForm">
+                    <div class="form-group">
+                        <label class="form-label">Admin ID</label>
+                        <input type="text" id="adminId" class="form-input" placeholder="Enter Admin Username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Security Key</label>
+                        <input type="password" id="adminKey" class="form-input" placeholder="••••••••" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-full" style="background: #2d3748;">
+                        Authorize Access
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('adminId').value;
+            const key = document.getElementById('adminKey').value;
+
+            // Simple demo check - You can move these to your Backend later
+            if (id === "admin" && key === "anchor2026") {
+                sessionStorage.setItem('admin_auth', 'true');
+                window.location.href = 'verify.html';
+            } else {
+                alert("Unauthorized: Invalid Governance Credentials.");
+            }
+        });
+    </script>
+</body>
+</html>

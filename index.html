@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anchor - Digital Credential Platform</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/utilities.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="landing-card">
+            <div class="landing-header">
+                <div class="landing-logo">
+                    <div class="logo-icon">
+                        <img src="assets/images/logo.svg" alt="Anchor Logo" class="logo-img">
+                    </div>
+                </div>
+                <h1>Anchor</h1>
+                <p>Digital Credential Platform</p>
+            </div>
+            
+            <div class="landing-body">
+                <div class="landing-content">
+                    <h2 style="margin-bottom: 12px; color: #311F5A; text-align: center;">Welcome</h2>
+                    <p style="margin-bottom: 40px; color: #718096; text-align: center; font-size: 16px;">
+                        Choose your portal to continue
+                    </p>
+                    
+                    <!-- Portal Options -->
+                    <div class="portal-options">
+                        <a href="pages/login.html" class="portal-card issuer-card">
+                            <div class="portal-icon issuer-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <h3>Issuer Portal</h3>
+                            <p>Issue and manage digital credentials for your institution</p>
+                            <div class="portal-features">
+                                <div class="feature-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Issue Credentials</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Manage Registry</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Track Status</span>
+                                </div>
+                            </div>
+                            <div class="portal-action">
+                                <span>Continue as Issuer</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                        </a>
+                        
+                        <a href="verifier-portal/pages/dashboard.html" class="portal-card verifier-card">
+                            <div class="portal-icon verifier-icon">
+                                <i class="fas fa-shield-check"></i>
+                            </div>
+                            <h3>Verifier Portal</h3>
+                            <p>Verify and validate digital credentials from institutions</p>
+                            <div class="portal-features">
+                                <div class="feature-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Verify Credentials</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Check Authenticity</span>
+                                </div>
+                                <div class="feature-item">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>View Details</span>
+                                </div>
+                            </div>
+                            <div class="portal-action">
+                                <span>Continue as Verifier</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Features Section -->
+                <div class="landing-features">
+                    <h3 style="font-size: 14px; color: #718096; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 20px; text-align: center;">
+                        Platform Features
+                    </h3>
+                    <div class="features-grid">
+                        <div class="feature-box">
+                            <div class="feature-icon">🔐</div>
+                            <div style="font-weight: 600; color: #311F5A; margin-bottom: 4px; font-size: 14px;">Secure & Decentralized</div>
+                            <div style="font-size: 12px; color: #718096;">Blockchain-based verification</div>
+                        </div>
+                        <div class="feature-box">
+                            <div class="feature-icon">⚡</div>
+                            <div style="font-weight: 600; color: #311F5A; margin-bottom: 4px; font-size: 14px;">Instant Verification</div>
+                            <div style="font-size: 12px; color: #718096;">Real-time credential validation</div>
+                        </div>
+                        <div class="feature-box">
+                            <div class="feature-icon">🌐</div>
+                            <div style="font-weight: 600; color: #311F5A; margin-bottom: 4px; font-size: 14px;">IPFS Storage</div>
+                            <div style="font-size: 12px; color: #718096;">Decentralized credential storage</div>
+                        </div>
+                        <div class="feature-box">
+                            <div class="feature-icon">📱</div>
+                            <div style="font-weight: 600; color: #311F5A; margin-bottom: 4px; font-size: 14px;">QR Code Access</div>
+                            <div style="font-size: 12px; color: #718096;">Easy credential sharing</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        .landing-card {
+            background: var(--white);
+            border-radius: 1rem;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+        }
+        
+        .landing-header {
+            padding: 48px var(--space-xl) 32px;
+            text-align: center;
+            background: linear-gradient(135deg, #311F5A 0%, #4A3A75 100%);
+            color: var(--white);
+        }
+        
+        .landing-logo {
+            margin-bottom: 20px;
+        }
+        
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--white);
+            backdrop-filter: blur(10px);
+            padding: 12px;
+        }
+        
+        .logo-icon .logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .landing-header h1 {
+            color: var(--white);
+            margin-bottom: 8px;
+            font-size: 2.5rem;
+        }
+        
+        .landing-header p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0;
+            font-size: 1.1rem;
+        }
+        
+        .landing-body {
+            padding: 48px var(--space-xl);
+        }
+        
+        .landing-content {
+            margin-bottom: 48px;
+        }
+        
+        .portal-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+        
+        .portal-card {
+            background: var(--white);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 32px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .portal-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 24px rgba(49, 31, 90, 0.15);
+            transform: translateY(-4px);
+        }
+        
+        .issuer-card:hover {
+            border-color: var(--primary);
+        }
+        
+        .verifier-card:hover {
+            border-color: #22543D;
+        }
+        
+        .portal-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        
+        .issuer-icon {
+            background: linear-gradient(135deg, #311F5A 0%, #4A3A75 100%);
+            color: var(--white);
+        }
+        
+        .verifier-icon {
+            background: linear-gradient(135deg, #22543D 0%, #38A169 100%);
+            color: var(--white);
+        }
+        
+        .portal-card h3 {
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 1.5rem;
+        }
+        
+        .portal-card > p {
+            color: var(--text-grey);
+            margin-bottom: 24px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .portal-features {
+            width: 100%;
+            margin-bottom: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+        
+        .feature-item i {
+            color: var(--primary);
+            font-size: 12px;
+        }
+        
+        .portal-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            width: 100%;
+        }
+        
+        .issuer-card:hover .portal-action {
+            color: var(--primary);
+        }
+        
+        .verifier-card:hover .portal-action {
+            color: #22543D;
+        }
+        
+        .portal-card:hover .portal-action i {
+            transform: translateX(4px);
+        }
+        
+        .portal-action i {
+            transition: transform 0.3s ease;
+        }
+        
+        .landing-features {
+            padding-top: 32px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .feature-box {
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+        
+        @media (max-width: 768px) {
+            .portal-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .landing-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+    
+    <script>
+        // Note: We don't auto-redirect here to allow users to access the landing page
+        // even when logged in. They can manually navigate to dashboard if needed.
+    </script>
+</body>
+</html>

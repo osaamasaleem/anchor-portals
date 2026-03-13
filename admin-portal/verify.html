@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trust Anchor - Governance Portal</title>
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/utilities.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="background-color: #f7fafc;">
+
+    <header class="dashboard-header" style="background: #1a202c; color: white; padding: 20px 40px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 style="color: white; margin: 0; font-size: 1.5rem;">Anchor Governance Dashboard</h1>
+                <p style="margin: 0; font-size: 0.85rem; opacity: 0.8;">Role: Root Trust Anchor </p>
+            </div>
+            <button onclick="location.href='index.html'" class="btn btn-outline" style="color: white; border-color: white;">Logout</button>
+        </div>
+    </header>
+
+    <main class="main-content" style="max-width: 1200px; margin: 40px auto; padding: 0 20px;">
+        <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Pending Institutional Verifications</h2>
+                <span id="requestCount" class="badge badge-primary">0 Requests</span>
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Institution Name</th>
+                                <th>Official Email</th>
+                                <th>DID (Identity)</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="issuerTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+
+        // Add this inside the <script> in verify.html
+if (sessionStorage.getItem('admin_auth') !== 'true') {
+    alert("Access Denied: Administrative privileges required.");
+    window.location.href = 'index.html';
+}
+
+        // 1. Fetch all issuers from the backend
+        async function loadIssuers() {
+            try {
+                const response = await fetch('http://localhost:5000/api/admin/issuers');
+                const issuers = await response.json();
+                
+                const tableBody = document.getElementById('issuerTableBody');
+                const countBadge = document.getElementById('requestCount');
+                tableBody.innerHTML = '';
+                
+                // Filter for display
+                countBadge.textContent = `${issuers.filter(i => i.status === 'pending').length} Pending`;
+
+                issuers.forEach(issuer => {
+                    const row = document.createElement('tr');
+                    
+                    // Style status badge
+                    const statusClass = issuer.status === 'verified' ? 'badge-success' : 'badge-warning';
+                    
+                    row.innerHTML = `
+                        <td style="font-weight: 600;">${issuer.institutionName}</td>
+                        <td>${issuer.officialEmail}</td>
+                        <td style="font-family: monospace; font-size: 0.75rem;">${issuer.did}</td>
+                        <td><span class="badge ${statusClass}">${issuer.status.toUpperCase()}</span></td>
+                        <td>
+                            ${issuer.status === 'pending' ? 
+                                `<button onclick="approveIssuer('${issuer._id}')" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-check"></i> Verify
+                                 </button>` : 
+                                `<i class="fas fa-check-double" style="color: var(--success);"></i> Approved`
+                            }
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error("Fetch error:", error);
+            }
+        }
+
+        // 2. Approve the Issuer
+        async function approveIssuer(id) {
+            if(!confirm("Confirm identity verification for this institution?")) return;
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/admin/approve/${id}`, {
+                    method: 'PATCH'
+                });
+
+                if (response.ok) {
+                    alert("Institution verified! They can now log in to the Issuer Portal.");
+                    loadIssuers(); // Refresh list
+                }
+            } catch (error) {
+                alert("Approval failed. Check console.");
+            }
+        }
+
+        // Initial Load
+        loadIssuers();
+    </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Anchor Verifier Portal</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/pages.css">
+    <link rel="stylesheet" href="../../css/utilities.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px;">
+                    <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;">
+                        <i class="fas fa-shield-check"></i>
+                    </div>
+                </div>
+                <h1>Welcome Back</h1>
+                <p>Sign in to Verifier Portal</p>
+            </div>
+            
+            <div class="auth-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" id="email" class="form-input" 
+                               placeholder="verifier@company.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="password" class="form-label">Password</label>
+                            <a href="#" style="font-size: 12px; color: #4A3A75;">Forgot Password?</a>
+                        </div>
+                        <input type="password" id="password" class="form-input" 
+                               placeholder="Enter your password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary w-full">
+                            Sign In
+                        </button>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <p style="color: #718096; font-size: 14px;">
+                            Don't have an account? 
+                            <a href="signup.html" style="color: #311F5A; font-weight: 500;">Register as Verifier</a>
+                        </p>
+                    </div>
+                </form>
+                
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                    <div style="text-align: center;">
+                        <a href="../../index.html" style="color: #718096; font-size: 14px; text-decoration: none;">
+                            <i class="fas fa-arrow-left" style="margin-right: 6px;"></i>
+                            Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../../js/utils.js"></script>
+    <script src="../../js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Form submission - accept any email/password (frontend only)
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                // Basic validation
+                if (!email || !password) {
+                    if (typeof Utils !== 'undefined' && Utils.showNotification) {
+                        Utils.showNotification('Please fill in all fields', 'error');
+                    } else {
+                        alert('Please fill in all fields');
+                    }
+                    return;
+                }
+                
+                // Validate email format
+                if (!Utils.isValidEmail(email)) {
+                    if (typeof Utils !== 'undefined' && Utils.showNotification) {
+                        Utils.showNotification('Please enter a valid email address', 'error');
+                    } else {
+                        alert('Please enter a valid email address');
+                    }
+                    return;
+                }
+                
+                // Accept any email/password combination (frontend only)
+                let userData = {
+                    email: email,
+                    name: email.split('@')[0].replace(/[^a-zA-Z0-9]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Verifier',
+                    role: 'verifier',
+                    did: 'did:ethr:0x' + Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15)
+                };
+                
+                // Check if user already exists
+                const existingUsers = JSON.parse(localStorage.getItem('registered_verifiers') || '[]');
+                const existingUser = existingUsers.find(u => u.email === email);
+                
+                if (existingUser) {
+                    userData = {
+                        email: existingUser.email,
+                        name: existingUser.name || userData.name,
+                        role: 'verifier',
+                        did: existingUser.did || userData.did
+                    };
+                } else {
+                    existingUsers.push(userData);
+                    localStorage.setItem('registered_verifiers', JSON.stringify(existingUsers));
+                }
+                
+                // Store in verifier_user for session
+                localStorage.setItem('verifier_user', JSON.stringify(userData));
+                
+                if (typeof Utils !== 'undefined' && Utils.showNotification) {
+                    Utils.showNotification('Login successful! Redirecting...', 'success');
+                }
+                
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Anchor Issuer Portal</title>
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/pages.css">
+    <link rel="stylesheet" href="../css/utilities.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Welcome Back</h1>
+                <p>Sign in to your Issuer Portal</p>
+            </div>
+            
+            <div class="auth-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email" class="form-label">Institutional Email</label>
+                        <input type="email" id="email" class="form-input" 
+                               placeholder="admin@university.edu" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="password" class="form-label">Password</label>
+                            <a href="#" style="font-size: 12px; color: #4A3A75;">Forgot Password?</a>
+                        </div>
+                        <input type="password" id="password" class="form-input" 
+                               placeholder="Enter your password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary w-full">
+                            Sign In
+                        </button>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <p style="color: #718096; font-size: 14px;">
+                            Don't have an account? 
+                            <a href="signup.html" style="color: #311F5A; font-weight: 500;">Register your institution</a>
+                        </p>
+                    </div>
+                </form>
+                
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                    <div style="text-align: center;">
+                        <h3 style="font-size: 14px; color: #718096; text-transform: uppercase; 
+                                  letter-spacing: 0.05em; margin-bottom: 12px;">
+                            Security Notice
+                        </h3>
+                        <p style="font-size: 12px; color: #A0AEC0; line-height: 1.5;">
+                            This portal uses cryptographic signing for credential issuance. 
+                            Your institutional DID and private key are securely stored.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="../js/utils.js"></script>
+    <script src="../js/auth.js"></script>
+   <script>
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Authenticating...";
+
+        try {
+            const response = await fetch('http://localhost:5000/api/issuer/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                // SUCCESS: Save user to local storage and redirect
+                localStorage.setItem('issuer_user', JSON.stringify(result.user));
+                window.location.href = 'dashboard.html';
+            } else {
+                // FAILURE: Stay on page and alert the reason (Wrong pass or Pending)
+                alert(result.message);
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Sign In";
+            }
+        } catch (error) {
+            alert("Error: Connection to AnchorBackend failed.");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Sign In";
+        }
+    });
+</script>
+</body>
+</html>

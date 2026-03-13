@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credential Verifier - Anchor Platform</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/pages.css">
+    <link rel="stylesheet" href="../../css/utilities.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="verifier-container">
+        <!-- Header -->
+        <header class="verifier-header">
+            <div class="verifier-header-content">
+                <div class="verifier-brand">
+                    <div class="verifier-logo">
+                        <img src="../../assets/images/logo.svg" alt="Anchor Logo" class="logo-img">
+                    </div>
+                    <div>
+                        <h1 style="margin: 0; font-size: 20px; color: var(--white);">Anchor Verifier</h1>
+                        <p style="margin: 0; font-size: 12px; color: rgba(255,255,255,0.8);">Credential Verification Portal</p>
+                    </div>
+                </div>
+                <a href="../../index.html" class="btn btn-nav-logout" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2);">
+                    <i class="fas fa-home" style="margin-right: 6px;"></i>
+                    Home
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="verifier-main">
+            <!-- Verification Input Section -->
+            <div class="verification-input-section">
+                <div class="verification-card">
+                    <h2 style="color: #311F5A; margin-bottom: 8px; text-align: center;">Verify Credential</h2>
+                    <p style="color: #718096; text-align: center; margin-bottom: 24px; font-size: 14px;">
+                        Scan QR code or enter verification code to verify a digital credential
+                    </p>
+                    
+                    <div class="verification-options">
+                        <button onclick="Verifier.scanQR()" class="verification-option-btn">
+                            <i class="fas fa-qrcode"></i>
+                            <span>Scan QR Code</span>
+                        </button>
+                        <div class="verification-divider">
+                            <span>OR</span>
+                        </div>
+                        <div class="verification-input-group">
+                            <input type="text" id="verificationCode" class="form-input" 
+                                   placeholder="Enter verification code or transaction hash" 
+                                   style="font-family: monospace;">
+                            <button onclick="Verifier.verifyCode()" class="btn btn-primary">
+                                <i class="fas fa-search"></i>
+                                Verify
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar (hidden by default) -->
+                    <div id="verificationProgress" class="verification-progress" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <p style="text-align: center; color: #718096; margin-top: 12px; font-size: 14px;" id="progressText">
+                            Checking Polygon Blockchain...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="verifier-content-area" id="verifierContent" style="display: none;">
+                <div class="verifier-layout">
+                    <!-- Trust Checklist Sidebar -->
+                    <aside class="trust-checklist">
+                        <h3 style="color: #311F5A; margin-bottom: 20px; font-size: 18px;">
+                            <i class="fas fa-shield-alt" style="margin-right: 8px;"></i>
+                            Trust Checklist
+                        </h3>
+                        
+                        <div class="checklist-items">
+                            <div class="checklist-item" id="checkSignature">
+                                <div class="checklist-icon">
+                                    <i class="fas fa-circle-notch fa-spin"></i>
+                                </div>
+                                <div class="checklist-content">
+                                    <div class="checklist-title">Digital Signature</div>
+                                    <div class="checklist-status">Verifying...</div>
+                                </div>
+                            </div>
+                            
+                            <div class="checklist-item" id="checkIssuer">
+                                <div class="checklist-icon">
+                                    <i class="fas fa-circle-notch fa-spin"></i>
+                                </div>
+                                <div class="checklist-content">
+                                    <div class="checklist-title">Issuer Identity</div>
+                                    <div class="checklist-status">Verifying...</div>
+                                </div>
+                            </div>
+                            
+                            <div class="checklist-item" id="checkRevocation">
+                                <div class="checklist-icon">
+                                    <i class="fas fa-circle-notch fa-spin"></i>
+                                </div>
+                                <div class="checklist-content">
+                                    <div class="checklist-title">Revocation Status</div>
+                                    <div class="checklist-status">Checking...</div>
+                                </div>
+                            </div>
+                            
+                            <div class="checklist-item" id="checkIntegrity">
+                                <div class="checklist-icon">
+                                    <i class="fas fa-circle-notch fa-spin"></i>
+                                </div>
+                                <div class="checklist-content">
+                                    <div class="checklist-title">Document Integrity</div>
+                                    <div class="checklist-status">Verifying...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Main Credential Display -->
+                    <div class="credential-display">
+                        <div class="credential-card">
+                            <div class="credential-header-display">
+                                <div class="credential-badge">
+                                    <i class="fas fa-graduation-cap"></i>
+                                </div>
+                                <div>
+                                    <h2 id="credentialDegree" style="color: #311F5A; margin-bottom: 4px;">Digital Academic Credential</h2>
+                                    <p style="color: #718096; font-size: 14px; margin: 0;">Verified Credential</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Trust Badge -->
+                            <div class="trust-badge" id="trustBadge">
+                                <div class="trust-badge-content">
+                                    <div class="trust-badge-icon">
+                                        <i class="fas fa-shield-check"></i>
+                                    </div>
+                                    <div class="trust-badge-info">
+                                        <div class="trust-badge-name" id="trustBadgeName">Foundation University</div>
+                                        <div class="trust-badge-status">
+                                            <i class="fas fa-check-circle"></i>
+                                            <span>Verified Issuer</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="Verifier.toggleDIDView()" class="trust-badge-link" id="trustBadgeLink">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    View DID/Blockchain Record
+                                </button>
+                            </div>
+                            
+                            <!-- DID View (hidden by default) -->
+                            <div class="did-view" id="didView" style="display: none;">
+                                <div class="did-view-header">
+                                    <h4 style="color: #311F5A; margin: 0; font-size: 14px;">
+                                        <i class="fas fa-link" style="margin-right: 8px;"></i>
+                                        Issuer DID & Blockchain Record
+                                    </h4>
+                                    <button onclick="Verifier.toggleDIDView()" class="btn-close-did">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="did-view-content">
+                                    <div class="did-item">
+                                        <span class="did-label">Issuer DID:</span>
+                                        <span class="did-value" id="didViewValue" style="font-family: monospace; font-size: 12px;">-</span>
+                                        <button onclick="Verifier.copyDID()" class="btn-copy-did" title="Copy DID">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                    <div class="did-item">
+                                        <span class="did-label">Transaction Hash:</span>
+                                        <span class="did-value" id="didViewTxHash" style="font-family: monospace; font-size: 12px;">-</span>
+                                        <button onclick="Verifier.copyTxHash()" class="btn-copy-did" title="Copy Transaction Hash">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                    <div class="did-note">
+                                        <i class="fas fa-info-circle"></i>
+                                        <span>This DID is cryptographically verified on the Polygon blockchain. The issuer's identity is confirmed through digital signature verification.</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Student Profile -->
+                            <div class="student-profile-section">
+                                <div class="student-avatar" id="studentAvatar">
+                                    <span id="avatarInitial">S</span>
+                                </div>
+                                <div class="student-info">
+                                    <h3 id="studentName" style="color: #1A202C; margin-bottom: 4px;">Student Name</h3>
+                                    <p id="studentID" style="color: #718096; font-size: 14px; margin: 0;">Student ID</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Academic Information -->
+                            <div class="academic-info-grid">
+                                <div class="info-card">
+                                    <div class="info-label">Degree Title</div>
+                                    <div class="info-value" id="displayDegree">-</div>
+                                </div>
+                                <div class="info-card">
+                                    <div class="info-label">Major</div>
+                                    <div class="info-value" id="displayMajor">-</div>
+                                </div>
+                                <div class="info-card">
+                                    <div class="info-label">CGPA</div>
+                                    <div class="info-value" id="displayGPA">-</div>
+                                </div>
+                                <div class="info-card">
+                                    <div class="info-label">Graduation Date</div>
+                                    <div class="info-value" id="displayGraduationDate">-</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Issuance Metadata -->
+                            <div class="metadata-section">
+                                <h4 style="color: #311F5A; margin-bottom: 16px; font-size: 16px;">
+                                    <i class="fas fa-info-circle" style="margin-right: 8px;"></i>
+                                    Issuance Details
+                                </h4>
+                                <div class="metadata-grid">
+                                    <div class="metadata-item">
+                                        <span class="metadata-label">Issued On:</span>
+                                        <span class="metadata-value" id="displayIssuedDate">-</span>
+                                    </div>
+                                    <div class="metadata-item">
+                                        <span class="metadata-label">Transaction Hash:</span>
+                                        <span class="metadata-value" id="displayTxHash" style="font-family: monospace; font-size: 12px;">-</span>
+                                    </div>
+                                    <div class="metadata-item">
+                                        <span class="metadata-label">IPFS Hash:</span>
+                                        <span class="metadata-value" id="displayIPFSHash" style="font-family: monospace; font-size: 12px;">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Technical Transparency Section -->
+                <div class="technical-section">
+                    <div class="technical-header">
+                        <h4 style="color: #311F5A; margin: 0; font-size: 16px;">
+                            <i class="fas fa-code" style="margin-right: 8px;"></i>
+                            Technical Transparency
+                        </h4>
+                        <button onclick="Verifier.toggleRawData()" class="btn btn-outline btn-sm">
+                            <i class="fas fa-code" style="margin-right: 6px;"></i>
+                            <span id="rawDataToggleText">View Raw JSON</span>
+                        </button>
+                    </div>
+                    
+                    <div id="rawDataView" style="display: none; margin-top: 16px;">
+                        <div class="raw-data-container">
+                            <pre id="rawJSON" style="margin: 0; font-size: 12px; overflow-x: auto;"></pre>
+                        </div>
+                    </div>
+                    
+                    <div class="technical-details">
+                        <div class="technical-item">
+                            <span class="technical-label">Issuer DID:</span>
+                            <span class="technical-value" id="displayIssuerDID" style="font-family: monospace; font-size: 12px;">-</span>
+                        </div>
+                        <div class="technical-item">
+                            <span class="technical-label">Verification Method:</span>
+                            <span class="technical-value">Blockchain + IPFS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="verifier-footer">
+            <button onclick="Verifier.clearAndExit()" class="btn btn-secondary">
+                <i class="fas fa-times" style="margin-right: 8px;"></i>
+                Clear & Exit
+            </button>
+        </footer>
+    </div>
+    
+    <style>
+        .verifier-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+        }
+        
+        .verifier-header {
+            background: linear-gradient(135deg, #22543D 0%, #38A169 100%);
+            color: var(--white);
+            padding: 16px 32px;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .verifier-header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .verifier-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .verifier-logo {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            padding: 8px;
+        }
+        
+        .verifier-logo .logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .verifier-main {
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 32px;
+        }
+        
+        .verification-input-section {
+            margin-bottom: 32px;
+        }
+        
+        .verification-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+        
+        .verification-options {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .verification-option-btn {
+            width: 100%;
+            padding: 20px;
+            background: var(--bg);
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            color: var(--text-dark);
+        }
+        
+        .verification-option-btn:hover {
+            border-color: #22543D;
+            background: rgba(34, 84, 61, 0.05);
+        }
+        
+        .verification-option-btn i {
+            font-size: 32px;
+            color: #22543D;
+        }
+        
+        .verification-divider {
+            text-align: center;
+            position: relative;
+            margin: 8px 0;
+        }
+        
+        .verification-divider::before,
+        .verification-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 45%;
+            height: 1px;
+            background: var(--border-color);
+        }
+        
+        .verification-divider::before {
+            left: 0;
+        }
+        
+        .verification-divider::after {
+            right: 0;
+        }
+        
+        .verification-divider span {
+            background: var(--white);
+            padding: 0 12px;
+            color: var(--text-grey);
+            font-size: 12px;
+        }
+        
+        .verification-input-group {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .verification-input-group input {
+            flex: 1;
+        }
+        
+        .verification-progress {
+            margin-top: 24px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #22543D 0%, #38A169 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            animation: progressAnimation 2s ease infinite;
+        }
+        
+        @keyframes progressAnimation {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+        
+        .verifier-content-area {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .verifier-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .trust-checklist {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            height: fit-content;
+            position: sticky;
+            top: 24px;
+        }
+        
+        .checklist-items {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 8px;
+        }
+        
+        .checklist-item.verified {
+            background: #E6FFFA;
+            border: 1px solid #81E6D9;
+        }
+        
+        .checklist-item.failed {
+            background: #FFF5F5;
+            border: 1px solid #FED7D7;
+        }
+        
+        .checklist-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .checklist-item .checklist-icon {
+            background: var(--bg);
+            color: var(--text-grey);
+        }
+        
+        .checklist-item.verified .checklist-icon {
+            background: #C6F6D5;
+            color: #22543D;
+        }
+        
+        .checklist-item.failed .checklist-icon {
+            background: #FED7D7;
+            color: #822727;
+        }
+        
+        .checklist-content {
+            flex: 1;
+        }
+        
+        .checklist-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .checklist-status {
+            font-size: 12px;
+            color: var(--text-grey);
+        }
+        
+        .checklist-item.verified .checklist-status {
+            color: #22543D;
+        }
+        
+        .checklist-item.failed .checklist-status {
+            color: #822727;
+        }
+        
+        .credential-display {
+            min-width: 0;
+        }
+        
+        .credential-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+        
+        .credential-header-display {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .credential-badge {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #311F5A 0%, #4A3A75 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: var(--white);
+        }
+        
+        .trust-badge {
+            background: linear-gradient(135deg, #E6FFFA 0%, #C6F6D5 100%);
+            border: 2px solid #81E6D9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .trust-badge-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+        
+        .trust-badge-icon {
+            width: 48px;
+            height: 48px;
+            background: #22543D;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--white);
+            flex-shrink: 0;
+        }
+        
+        .trust-badge-info {
+            flex: 1;
+        }
+        
+        .trust-badge-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #22543D;
+            margin-bottom: 6px;
+        }
+        
+        .trust-badge-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #22543D;
+            font-weight: 500;
+        }
+        
+        .trust-badge-status i {
+            font-size: 16px;
+        }
+        
+        .trust-badge-link {
+            background: var(--white);
+            border: 1px solid #22543D;
+            color: #22543D;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        
+        .trust-badge-link:hover {
+            background: #22543D;
+            color: var(--white);
+        }
+        
+        .did-view {
+            background: var(--bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 32px;
+        }
+        
+        .did-view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .btn-close-did {
+            background: transparent;
+            border: none;
+            color: var(--text-grey);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-close-did:hover {
+            background: var(--border-color);
+            color: var(--text-dark);
+        }
+        
+        .did-view-content {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .did-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--white);
+            border-radius: 8px;
+        }
+        
+        .did-label {
+            font-size: 14px;
+            color: var(--text-grey);
+            font-weight: 500;
+            min-width: 140px;
+        }
+        
+        .did-value {
+            flex: 1;
+            font-size: 12px;
+            color: var(--text-dark);
+            word-break: break-all;
+        }
+        
+        .btn-copy-did {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-grey);
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        
+        .btn-copy-did:hover {
+            background: #22543D;
+            border-color: #22543D;
+            color: var(--white);
+        }
+        
+        .did-note {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: #E6FFFA;
+            border-left: 4px solid #22543D;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #22543D;
+            margin-top: 8px;
+        }
+        
+        .did-note i {
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .student-profile-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 24px;
+            background: linear-gradient(135deg, #F8F9FA 0%, #FFFFFF 100%);
+            border-radius: 12px;
+            margin-bottom: 32px;
+        }
+        
+        .student-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #311F5A 0%, #4A3A75 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--white);
+        }
+        
+        .student-info {
+            flex: 1;
+        }
+        
+        .academic-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .info-card {
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 8px;
+            border-left: 4px solid #22543D;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: var(--text-grey);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+        
+        .info-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .metadata-section {
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .metadata-grid {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .metadata-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 6px;
+        }
+        
+        .metadata-label {
+            font-size: 14px;
+            color: var(--text-grey);
+        }
+        
+        .metadata-value {
+            font-size: 14px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        
+        .technical-section {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+        
+        .technical-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .raw-data-container {
+            background: #1A202C;
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .raw-data-container pre {
+            color: #68D391;
+            font-family: 'Courier New', monospace;
+            margin: 0;
+        }
+        
+        .technical-details {
+            display: grid;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .technical-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 6px;
+        }
+        
+        .technical-label {
+            font-size: 14px;
+            color: var(--text-grey);
+        }
+        
+        .technical-value {
+            font-size: 14px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        
+        .verifier-footer {
+            background: var(--white);
+            border-top: 1px solid var(--border-color);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+        }
+        
+        @media (max-width: 1024px) {
+            .verifier-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .trust-checklist {
+                position: static;
+            }
+            
+            .academic-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    
+    <script src="../../js/utils.js"></script>
+    <script src="../../js/verifier.js"></script>
+    <script>
+        // Initialize verifier
+        document.addEventListener('DOMContentLoaded', function() {
+            Verifier.init();
+        });
+    </script>
+</body>
+</html>
+
