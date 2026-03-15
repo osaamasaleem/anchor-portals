@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="../css/pages.css">
     <link rel="stylesheet" href="../css/utilities.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <script src="../js/ethers.umd.min.js"></script>
 </head>
 <body>
     <div class="auth-container">
@@ -24,99 +24,93 @@
                 <form id="signupForm">
                     <div class="form-group">
                         <label for="institutionName" class="form-label">Institution Name</label>
-                        <input type="text" id="institutionName" class="form-input" 
-                               placeholder="Fast University Islamabad" required>
+                        <input type="text" id="institutionName" class="form-input" placeholder="Fast University Islamabad" required>
                     </div>
                     
                     <div class="form-group">
                         <label for="officialEmail" class="form-label">Official Email</label>
-                        <input type="email" id="officialEmail" class="form-input" 
-                               placeholder="admin@university.edu" required>
-                        <p style="font-size: 12px; color: #718096; margin-top: 4px;">
-                            This will be used for login and credential signing
-                        </p>
+                        <input type="email" id="officialEmail" class="form-input" placeholder="admin@university.edu" required>
                     </div>
                     
                     <div class="form-group">
                         <label for="website" class="form-label">Institution Website</label>
-                        <input type="url" id="website" class="form-input" 
-                               placeholder="https://university.edu" required>
+                        <input type="url" id="website" class="form-input" placeholder="https://university.edu" required>
                     </div>
                     
                     <div class="form-group">
                         <label for="adminName" class="form-label">Administrator Name</label>
-                        <input type="text" id="adminName" class="form-input" 
-                               placeholder="John Smith" required>
+                        <input type="text" id="adminName" class="form-input" placeholder="John Smith" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Login Password</label>
+                        <input type="password" id="password" class="form-input" placeholder="Create a password" required>
+                    </div>
+
+                    <div style="margin: 20px 0; padding: 15px; background: #ebf8ff; border: 1px dashed #3182ce; border-radius: 8px;">
+                        <label class="form-label" style="color: #2c5282; font-weight: 700;">
+                            <i class="fas fa-shield-alt"></i> Create Identity Seal Password
+                        </label>
+                        <p style="font-size: 11px; color: #4a5568; margin-bottom: 8px;">
+                            This password encrypts your downloadable Identity File. You will need this file to issue degrees.
+                        </p>
+                        <input type="password" id="walletPassword" class="form-input" placeholder="Strong Wallet Password" required>
                     </div>
                     
                     <div class="form-group">
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" id="password" class="form-input" 
-                               placeholder="Create a password" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="confirmPassword" class="form-label">Confirm Password</label>
-                        <input type="password" id="confirmPassword" class="form-input" 
-                               placeholder="Confirm your password" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <div style="padding: 16px; background: #F8F9FA; border-radius: 6px; 
-                                    border: 1px solid #E2E8F0; margin-bottom: 20px;">
+                        <div style="padding: 16px; background: #F8F9FA; border-radius: 6px; border: 1px solid #E2E8F0; margin-bottom: 20px;">
                             <div style="display: flex; align-items: flex-start; gap: 12px;">
-                                <input type="checkbox" id="terms" required 
-                                       style="margin-top: 2px;">
+                                <input type="checkbox" id="terms" required style="margin-top: 2px;">
                                 <div>
-                                    <label for="terms" style="font-size: 14px; color: #1A202C; 
-                                            font-weight: 500; cursor: pointer;">
-                                        I agree to the terms and conditions
+                                    <label for="terms" style="font-size: 14px; color: #1A202C; font-weight: 500; cursor: pointer;">
+                                        I understand that I must save my Identity JSON file.
                                     </label>
-                                    <p style="font-size: 12px; color: #718096; margin-top: 4px;">
-                                        By registering, you agree that a DID and cryptographic keys 
-                                        will be generated for your institution. These keys will be 
-                                        used to digitally sign all issued credentials.
-                                    </p>
                                 </div>
                             </div>
                         </div>
                     </div>
                     
-                    <div class="form-group">
-                        <button type="submit" class="btn btn-primary w-full">
-                            Generate DID & Register
+                    <div class="form-group" id="btnContainer">
+                        <button type="submit" id="submitBtn" class="btn btn-primary w-full">
+                            Generate Identity & Register
                         </button>
-                    </div>
-                    
-                    <div class="text-center mt-4">
-                        <p style="color: #718096; font-size: 14px;">
-                            Already have an account? 
-                            <a href="login.html" style="color: #311F5A; font-weight: 500;">Sign in here</a>
-                        </p>
                     </div>
                 </form>
             </div>
         </div>
     </div>
     
-    <script src="../js/utils.js"></script>
     <script>
-    document.getElementById('signupForm').addEventListener('submit', async function(e) {
+    const signupForm = document.getElementById('signupForm');
+    const btnContainer = document.getElementById('btnContainer');
+
+    signupForm.addEventListener('submit', async function(e) {
         e.preventDefault();
         
-        const submitBtn = e.target.querySelector('button[type="submit"]');
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Generating Identity...";
+        // Disable the current button immediately
+        const currentBtn = document.getElementById('submitBtn');
+        currentBtn.disabled = true;
+        currentBtn.textContent = "Processing Identity...";
+
+        const walletPass = document.getElementById('walletPassword').value;
+        const instName = document.getElementById('institutionName').value;
 
         try {
-            // 1. Generate Cryptographic Identity (DID)
+            // 1. Generate DID & Keystore
             const wallet = ethers.Wallet.createRandom();
-            const privateKey = wallet.privateKey;
             const realDID = `did:ethr:${wallet.address}`;
+            const keystoreJson = await wallet.encrypt(walletPass);
 
-            // 2. Prepare Data
+            // 2. Trigger Download
+            const blob = new Blob([keystoreJson], { type: "application/json" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `Anchor_Identity_${instName.replace(/\s+/g, '_')}.json`;
+            link.click();
+
+            // 3. Send to Backend
             const signupData = {
-                institutionName: document.getElementById('institutionName').value,
+                institutionName: instName,
                 officialEmail: document.getElementById('officialEmail').value,
                 website: document.getElementById('website').value,
                 adminName: document.getElementById('adminName').value,
@@ -124,7 +118,6 @@
                 did: realDID
             };
 
-            // 3. Send to Backend
             const response = await fetch('http://localhost:5000/api/issuer/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -134,23 +127,30 @@
             const result = await response.json();
 
             if (response.ok) {
-                // Save Private Key for the Success Page
-                sessionStorage.setItem('issuer_private_key', privateKey);
                 sessionStorage.setItem('signup_data', JSON.stringify(result.issuer));
+                sessionStorage.setItem('temp_keystore', keystoreJson); 
+
+                // --- BRUTE FORCE FIX: REPLACE THE BUTTON COMPLETELY ---
+                btnContainer.innerHTML = `
+                    <button type="button" id="continueBtn" class="btn btn-success w-full">
+                        Identity Generated! Click to Continue <i class="fas fa-arrow-right"></i>
+                    </button>`;
                 
-                alert("Identity Generated and Sent to Admin for Approval!");
-                window.location.href = 'verification.html';
+                // Add redirect logic to the NEW button
+                document.getElementById('continueBtn').onclick = () => {
+                    window.location.href = 'verification.html';
+                };
             } else {
                 alert(result.message);
+                currentBtn.disabled = false;
+                currentBtn.textContent = "Generate Identity & Register";
             }
         } catch (error) {
             console.error(error);
-            alert("Connection Error: Backend server not reachable.");
-        } finally {
-            submitBtn.disabled = false;
-            submitBtn.textContent = "Generate DID & Register";
+            currentBtn.disabled = false;
+            currentBtn.textContent = "Generate Identity & Register";
         }
     });
-</script>
+    </script>
 </body>
 </html>

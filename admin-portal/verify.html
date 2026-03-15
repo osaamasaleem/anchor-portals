@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trust Anchor - Governance Portal</title>
+    <script src="../js/ethers.umd.min.js"></script>
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/components.css">
@@ -41,8 +42,7 @@
                                 <th>Action</th>
                             </tr>
                         </thead>
-                        <tbody id="issuerTableBody">
-                            </tbody>
+                        <tbody id="issuerTableBody"></tbody>
                     </table>
                 </div>
             </div>
@@ -50,14 +50,28 @@
     </main>
 
     <script>
+        // --- 1. CONFIGURATION & GLOBAL CHECKS ---
+        const CONTRACT_ADDRESS = "0x9D3a85E553842149aEB3Ac8c016D2065923c1cdA";
+        const CONTRACT_ABI = [
+            "function verifyInstitution(string memory _did) public",
+            "function checkVerification(string memory _did) public view returns (bool, uint256)"
+        ];
 
-        // Add this inside the <script> in verify.html
-if (sessionStorage.getItem('admin_auth') !== 'true') {
-    alert("Access Denied: Administrative privileges required.");
-    window.location.href = 'index.html';
-}
+        window.onload = () => {
+            if (typeof ethers === "undefined") {
+                alert("Blockchain library failed to load. Please check your local js/ethers.umd.min.js file.");
+            } else {
+                console.log("Web3 Ready: Ethers v" + ethers.version);
+                loadIssuers(); 
+            }
+        };
 
-        // 1. Fetch all issuers from the backend
+        if (sessionStorage.getItem('admin_auth') !== 'true') {
+            alert("Access Denied.");
+            window.location.href = 'index.html';
+        }
+
+        // --- 2. DATA LOADING (UPDATED TO SHOW RECEIPT) ---
         async function loadIssuers() {
             try {
                 const response = await fetch('http://localhost:5000/api/admin/issuers');
@@ -67,28 +81,36 @@ if (sessionStorage.getItem('admin_auth') !== 'true') {
                 const countBadge = document.getElementById('requestCount');
                 tableBody.innerHTML = '';
                 
-                // Filter for display
                 countBadge.textContent = `${issuers.filter(i => i.status === 'pending').length} Pending`;
 
                 issuers.forEach(issuer => {
                     const row = document.createElement('tr');
-                    
-                    // Style status badge
                     const statusClass = issuer.status === 'verified' ? 'badge-success' : 'badge-warning';
                     
+                    // Determine what to show in the Action column
+                    let actionHtml = "";
+                    if (issuer.status === 'pending') {
+                        actionHtml = `
+                            <button onclick="handleVerificationProcess('${issuer._id}', '${issuer.did}')" class="btn btn-primary btn-sm">
+                                <i class="fas fa-link"></i> Verify On-Chain
+                            </button>`;
+                    } else if (issuer.status === 'verified' && issuer.blockchainTx) {
+                        // This is the new "View Receipt" button that uses your saved hash
+                        actionHtml = `
+                            <a href="https://amoy.polygonscan.com/tx/${issuer.blockchainTx}" target="_blank" class="btn btn-success btn-sm" style="text-decoration: none; color: white;">
+                                <i class="fas fa-external-link-alt"></i> View Receipt
+                            </a>`;
+                    } else {
+                        // Fallback for older records verified before we added blockchain logic
+                        actionHtml = `<i class="fas fa-check-double" style="color: #48bb78;"></i> Verified`;
+                    }
+
                     row.innerHTML = `
                         <td style="font-weight: 600;">${issuer.institutionName}</td>
                         <td>${issuer.officialEmail}</td>
                         <td style="font-family: monospace; font-size: 0.75rem;">${issuer.did}</td>
                         <td><span class="badge ${statusClass}">${issuer.status.toUpperCase()}</span></td>
-                        <td>
-                            ${issuer.status === 'pending' ? 
-                                `<button onclick="approveIssuer('${issuer._id}')" class="btn btn-primary btn-sm">
-                                    <i class="fas fa-check"></i> Verify
-                                 </button>` : 
-                                `<i class="fas fa-check-double" style="color: var(--success);"></i> Approved`
-                            }
-                        </td>
+                        <td>${actionHtml}</td>
                     `;
                     tableBody.appendChild(row);
                 });
@@ -97,26 +119,55 @@ if (sessionStorage.getItem('admin_auth') !== 'true') {
             }
         }
 
-        // 2. Approve the Issuer
-        async function approveIssuer(id) {
-            if(!confirm("Confirm identity verification for this institution?")) return;
-
+        // --- 3. BLOCKCHAIN LOGIC ---
+        async function verifyOnChain(did) {
             try {
-                const response = await fetch(`http://localhost:5000/api/admin/approve/${id}`, {
-                    method: 'PATCH'
+                if (!window.ethereum) throw new Error("MetaMask not found!");
+
+                const provider = new ethers.BrowserProvider(window.ethereum);
+                const signer = await provider.getSigner();
+                const contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+
+                console.log("Pushing DID to Blockchain with adjusted gas:", did);
+                
+                // Boosted gas to ensure quick mining on Amoy
+                const tx = await contract.verifyInstitution(did, {
+                    maxPriorityFeePerGas: ethers.parseUnits("30", "gwei"), 
+                    maxFeePerGas: ethers.parseUnits("50", "gwei")
                 });
 
-                if (response.ok) {
-                    alert("Institution verified! They can now log in to the Issuer Portal.");
-                    loadIssuers(); // Refresh list
-                }
-            } catch (error) {
-                alert("Approval failed. Check console.");
+                console.log("Transaction Hash:", tx.hash);
+                const receipt = await tx.wait(); 
+                return tx.hash;
+            } catch (err) {
+                console.error("Blockchain Error:", err);
+                throw err;
             }
         }
 
-        // Initial Load
-        loadIssuers();
+        // --- 4. ORCHESTRATION ---
+        async function handleVerificationProcess(dbId, did) {
+            if(!confirm(`Verify ${did} on Polygon?`)) return;
+
+            try {
+                // Step A: Blockchain Transaction
+                const txHash = await verifyOnChain(did);
+                
+                // Step B: Backend update (Sends the hash to index.js)
+                const response = await fetch(`http://localhost:5000/api/admin/approve/${dbId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ blockchainTx: txHash }) 
+                });
+
+                if (response.ok) {
+                    alert("Success! Institution is now Anchored on-chain.");
+                    loadIssuers();
+                }
+            } catch (error) {
+                alert("Failed: " + (error.reason || error.message));
+            }
+        }
     </script>
 </body>
 </html>

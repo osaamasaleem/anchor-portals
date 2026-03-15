@@ -14,89 +14,85 @@
 </head>
 <body>
     <div class="auth-container">
-        <div class="auth-card" style="max-width: 550px;"> <div class="auth-header">
+        <div class="auth-card" style="max-width: 550px;"> 
+            <div class="auth-header">
                 <div style="width: 80px; height: 80px; background: #EBF8FF; color: #2B6CB0; 
                             border-radius: 50%; display: flex; align-items: center; 
                             justify-content: center; margin: 0 auto 24px; font-size: 36px;">
                     <i class="fas fa-fingerprint"></i>
                 </div>
                 <h1>Identity Anchored</h1>
-                <p>Your institutional DID has been generated</p>
+                <p>Institutional Profile Created</p>
             </div>
             
             <div class="auth-body">
                 <div style="text-align: center; padding: 20px 0;">
-                    <div style="margin-bottom: 32px;">
-                        <h3 style="color: #311F5A; margin-bottom: 16px;">Registration Pending Approval</h3>
-                        <p style="color: #718096; margin-bottom: 24px; font-size: 14px; line-height: 1.6;">
-                            Your cryptographic identity is created. Access to the portal is restricted until the 
-                            <strong>Trust Anchor </strong> verifies your institutional credentials.
+                    
+                    <div id="redownloadSection" style="background: #EBF8FF; border: 1px solid #BEE3F8; border-radius: 8px; padding: 15px; margin-bottom: 24px;">
+                        <p style="font-size: 14px; color: #2C5282; margin-bottom: 12px; font-weight: 600;">
+                            <i class="fas fa-download"></i> Backup Identity File
                         </p>
-                        
-                        <div style="background: #F8F9FA; border-radius: 8px; padding: 24px; margin-bottom: 24px; text-align: left; border: 1px solid #E2E8F0;">
-                            <h4 style="color: #311F5A; margin-bottom: 16px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em;">Credential Summary:</h4>
-                            
-                            <div style="display: grid; gap: 16px; font-size: 14px;">
-                                <div>
-                                    <span style="color: #718096; display: block; margin-bottom: 4px;">Institution Name:</span>
-                                    <span style="color: #1A202C; font-weight: 600; font-size: 16px; display: block; word-wrap: break-word;" id="successInstitution"></span>
-                                </div>
+                        <button onclick="downloadKeystoreAgain()" class="btn btn-outline" style="background: white; width: 100%;">
+                            Download JSON Again
+                        </button>
+                    </div>
 
-                                <div>
-                                    <span style="color: #718096; display: block; margin-bottom: 4px;">Admin Email:</span>
-                                    <span style="color: #1A202C; font-weight: 500;" id="successEmail"></span>
-                                </div>
-
-                                <div>
-                                    <span style="color: #718096; display: block; margin-bottom: 4px;">Decentralized ID (DID):</span>
-                                    <span style="color: #2D3748; font-family: 'Courier New', monospace; font-size: 12px; background: #EDF2F7; padding: 8px; border-radius: 4px; display: block; word-break: break-all; border: 1px dashed #CBD5E0;" id="successDID"></span>
-                                </div>
+                    <div style="background: #F8F9FA; border-radius: 8px; padding: 24px; margin-bottom: 24px; text-align: left; border: 1px solid #E2E8F0;">
+                        <h4 style="color: #311F5A; margin-bottom: 16px; font-size: 15px;">CREDENTIAL SUMMARY:</h4>
+                        <div style="display: grid; gap: 12px; font-size: 14px;">
+                            <div>
+                                <span style="color: #718096; display: block;">Institution:</span>
+                                <span style="font-weight: 600;" id="successInstitution"></span>
+                            </div>
+                            <div>
+                                <span style="color: #718096; display: block;">Decentralized ID (DID):</span>
+                                <span style="font-family: monospace; font-size: 12px; word-break: break-all; background: #EDF2F7; padding: 6px; border-radius: 4px;" id="successDID"></span>
                             </div>
                         </div>
-                        
-                        <div style="background: #FFFBEB; border: 1px solid #F6E05E; 
-                                    border-radius: 8px; padding: 16px; margin-bottom: 32px; text-align: left;">
-                            <p style="color: #975A16; margin: 0; font-size: 13px; line-height: 1.5;">
-                                <i class="fas fa-exclamation-triangle" style="margin-right: 8px;"></i>
-                                <strong>Next Step:</strong> Our administrators will review your application. You will be able to log in once your status changes to <strong>'Verified'</strong>.
-                            </p>
-                        </div>
                     </div>
-                    
-                    <div style="display: flex; flex-direction: column; gap: 12px;">
-                        <a href="login.html" class="btn btn-primary btn-lg">
-                            <i class="fas fa-sign-in-alt" style="margin-right: 8px;"></i>
-                            Return to Login
-                        </a>
-                        <p style="color: #A0AEC0; font-size: 12px;">
-                            Reference ID: <span id="refID"></span>
+
+                    <div style="background: #FFFBEB; border: 1px solid #F6E05E; border-radius: 8px; padding: 15px; text-align: left; margin-bottom: 24px;">
+                        <p style="color: #975A16; font-size: 13px; margin: 0;">
+                            <strong>Status:</strong> Registration is <strong>Pending</strong>. You will be able to log in once the Trust Anchor verifies your profile.
                         </p>
                     </div>
+                    
+                    <a href="login.html" class="btn btn-primary btn-lg w-full">Return to Login</a>
+                    <p style="color: #A0AEC0; font-size: 11px; margin-top: 15px;">Reference: <span id="refID"></span></p>
                 </div>
             </div>
         </div>
     </div>
     
-    <script src="../js/utils.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const dataStr = sessionStorage.getItem('signup_data');
+            const keystoreStr = sessionStorage.getItem('temp_keystore');
+
             if (dataStr) {
                 const signupData = JSON.parse(dataStr);
-                
-                // Set text content
-                document.getElementById('successInstitution').textContent = signupData.institutionName || 'Institution';
-                
-                // Handle different field names for email if they vary
-                document.getElementById('successEmail').textContent = signupData.officialEmail || signupData.email || '';
-                document.getElementById('successDID').textContent = signupData.did || 'did:ethr:...';
-                
-                // Generate a random Reference ID for the UI
+                document.getElementById('successInstitution').textContent = signupData.institutionName;
+                document.getElementById('successDID').textContent = signupData.did;
                 document.getElementById('refID').textContent = 'REQ-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+                
+                if (!keystoreStr) document.getElementById('redownloadSection').style.display = 'none';
             } else {
                 window.location.href = 'signup.html';
             }
         });
+
+        function downloadKeystoreAgain() {
+            const keystoreJson = sessionStorage.getItem('temp_keystore');
+            const dataStr = sessionStorage.getItem('signup_data');
+            if (keystoreJson && dataStr) {
+                const data = JSON.parse(dataStr);
+                const blob = new Blob([keystoreJson], { type: "application/json" });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = `Anchor_Identity_${data.institutionName.replace(/\s+/g, '_')}_Backup.json`;
+                link.click();
+            }
+        }
     </script>
 </body>
 </html>
