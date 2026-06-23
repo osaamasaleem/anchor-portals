@@ -11,185 +11,230 @@
     <link rel="stylesheet" href="../css/utilities.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .view-state { transition: all 0.3s ease; }
+        .hidden { display: none !important; }
+        
+        /* Delivery Modal & Tabs Styling */
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); align-items: center; justify-content: center; animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            background: #ffffff; border-radius: 12px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 24px; border-bottom: 1px solid #E2E8F0; }
+        .modal-close { background: transparent; border: none; font-size: 24px; color: #718096; cursor: pointer; padding: 4px 8px; border-radius: 4px; }
+        .modal-body { padding: 24px; }
+        .modal-footer { padding: 16px 24px; border-top: 1px solid #E2E8F0; display: flex; justify-content: flex-end; gap: 12px; }
+        .delivery-tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 2px solid #E2E8F0; }
+        .delivery-tab {
+            background: transparent; border: none; padding: 12px 20px; font-size: 14px; font-weight: 500;
+            color: #718096; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; display: flex; align-items: center; gap: 8px;
+        }
+        .delivery-tab.active { color: #311F5A; border-bottom-color: #311F5A; }
+        .delivery-content { display: none; }
+        .delivery-content.active { display: block; }
+        #qrCodeContainer { display: inline-block; padding: 20px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+        .btn-outline { background: transparent; border: 1px solid #311F5A; color: #311F5A; }
+        .btn-outline:hover { background: #311F5A; color: white; }
+    </style>
 </head>
 <body>
-    <!-- Navigation - Loaded dynamically -->
     <div id="navbar"></div>
-    
-    <!-- Sidebar - Loaded dynamically -->
     <div id="sidebar"></div>
     
-    <!-- Main Content -->
     <main class="main-content">
-        <div class="issue-header" style="margin-bottom: 32px;">
-            <h1>Issue New Credential</h1>
-            <p>Create and digitally sign a new degree credential</p>
-        </div>
-        
-        <div class="card">
-            <div class="card-header">
-                <h2>Student Information</h2>
+        <div id="formState" class="view-state">
+            <div class="issue-header" style="margin-bottom: 32px;">
+                <h1>Issue New Credential</h1>
+                <p>Create and digitally sign a new degree credential</p>
             </div>
-            <div class="card-body">
-                <form id="issueForm" class="issue-form">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="studentDID" class="form-label">Student DID *</label>
-                            <input type="text" id="studentDID" class="form-input" 
-                                   placeholder="did:ethr:0x1234..." required>
-                            <div style="font-size: 12px; color: #718096; margin-top: 4px;">
-                                Student's Decentralized Identifier
+            
+            <div class="card">
+                <div class="card-header">
+                    <h2>Student Information</h2>
+                </div>
+                <div class="card-body">
+                    <form id="issueForm" class="issue-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="studentDID" class="form-label">Student DID *</label>
+                                <input type="text" id="studentDID" class="form-input" placeholder="did:ethr:0x1234..." required>
+                            </div>
+                            <div class="form-group">
+                                <label for="studentEmail" class="form-label">Student Email (Optional)</label>
+                                <input type="email" id="studentEmail" class="form-input" placeholder="student@university.edu">
                             </div>
                         </div>
                         
-                        <div class="form-group">
-                            <label for="studentEmail" class="form-label">Student Email (Optional)</label>
-                            <input type="email" id="studentEmail" class="form-input" 
-                                   placeholder="student@university.edu">
-                            <div style="font-size: 12px; color: #718096; margin-top: 4px;">
-                                For sending the credential link
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fullName" class="form-label">Full Name *</label>
+                                <input type="text" id="fullName" class="form-input" placeholder="Usama Saleem" required>
                             </div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="fullName" class="form-label">Full Name *</label>
-                            <input type="text" id="fullName" class="form-input" 
-                                   placeholder="Usama Saleem" required>
+                            <div class="form-group">
+                                <label for="studentID" class="form-label">Student ID</label>
+                                <input type="text" id="studentID" class="form-input" placeholder="F12345678">
+                            </div>
                         </div>
                         
-                        <div class="form-group">
-                            <label for="studentID" class="form-label">Student ID</label>
-                            <input type="text" id="studentID" class="form-input" 
-                                   placeholder="F12345678">
-                        </div>
-                    </div>
-                    
-                    <div class="card mt-5">
-                        <div class="card-header">
-                            <h3>Degree Details</h3>
-                        </div>
-                        <div class="card-body">
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="degreeTitle" class="form-label">Degree Title *</label>
-                                    <select id="degreeTitle" class="form-select" required>
-                                        <option value="">Select Degree</option>
-                                        <option value="BS Computer Science">Bachelor of Science in Computer Science</option>
-                                        <option value="BBA">Bachelor of Business Administration</option>
-                                        <option value="BS Software Engineering">Bachelor of Science in Software Engineering</option>
-                                        <option value="MS Computer Science">Master of Science in Computer Science</option>
-                                        <option value="MBA">Master of Business Administration</option>
-                                        <option value="other">Other (Specify)</option>
-                                    </select>
-                                </div>
-                                
-                                <div class="form-group">
-                                    <label for="major" class="form-label">Major/Specialization</label>
-                                    <input type="text" id="major" class="form-input" 
-                                           placeholder="Artificial Intelligence">
-                                </div>
-                            </div>
-                            
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="gpa" class="form-label">GPA/CGPA *</label>
-                                    <input type="number" id="gpa" class="form-input" 
-                                           step="0.01" min="0" max="4.0" 
-                                           placeholder="3.8" required>
-                                </div>
-                                
-                                <div class="form-group">
-                                    <label for="graduationDate" class="form-label">Graduation Date *</label>
-                                    <input type="date" id="graduationDate" class="form-input" 
-                                           required>
-                                </div>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="honors" class="form-label">Honors/Distinctions</label>
-                                <input type="text" id="honors" class="form-input" 
-                                       placeholder="Summa Cum Laude, Dean's List">
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="card mt-5">
-                        <div class="card-header">
-                            <h3>Issuance Settings</h3>
-                        </div>
-                        <div class="card-body">
-                            <div class="form-group">
-                                <div style="padding: 16px; background: #F8F9FA; border-radius: 6px; 
-                                            border: 1px solid #E2E8F0;">
-                                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
-                                        <input type="checkbox" id="storeOnChain" checked 
-                                               style="margin: 0;">
-                                        <div>
-                                            <label for="storeOnChain" style="font-weight: 500; 
-                                                    color: #1A202C; cursor: pointer;">
-                                                Store on Blockchain (Polygon)
-                                            </label>
-                                            <p style="font-size: 12px; color: #718096; margin-top: 4px;">
-                                                Store credential hash on Polygon blockchain for permanent verification
-                                            </p>
-                                        </div>
+                        <div class="card mt-5">
+                            <div class="card-header"><h3>Degree Details</h3></div>
+                            <div class="card-body">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="degreeTitle" class="form-label">Degree Title *</label>
+                                        <select id="degreeTitle" class="form-select" required>
+                                            <option value="">Select Degree</option>
+                                            <option value="BS Computer Science">Bachelor of Science in Computer Science</option>
+                                            <option value="BBA">Bachelor of Business Administration</option>
+                                            <option value="BS Software Engineering">Bachelor of Science in Software Engineering</option>
+                                            <option value="MS Computer Science">Master of Science in Computer Science</option>
+                                            <option value="MBA">Master of Business Administration</option>
+                                            <option value="other">Other (Specify)</option>
+                                        </select>
                                     </div>
-                                    
-                                    <div style="display: flex; align-items: center; gap: 12px;">
-                                        <input type="checkbox" id="pinToIPFS" checked 
-                                               style="margin: 0;">
-                                        <div>
-                                            <label for="pinToIPFS" style="font-weight: 500; 
-                                                    color: #1A202C; cursor: pointer;">
-                                                Pin to IPFS
-                                            </label>
-                                            <p style="font-size: 12px; color: #718096; margin-top: 4px;">
-                                                Store full credential data on IPFS for decentralized access
-                                            </p>
+                                    <div class="form-group">
+                                        <label for="major" class="form-label">Major/Specialization</label>
+                                        <input type="text" id="major" class="form-input" placeholder="Artificial Intelligence">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="gpa" class="form-label">GPA/CGPA *</label>
+                                        <input type="number" id="gpa" class="form-input" step="0.01" min="0" max="4.0" placeholder="3.8" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="graduationDate" class="form-label">Graduation Date *</label>
+                                        <input type="date" id="graduationDate" class="form-input" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="honors" class="form-label">Honors/Distinctions</label>
+                                    <input type="text" id="honors" class="form-input" placeholder="Summa Cum Laude, Dean's List">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-5">
+                            <div class="card-header"><h3>Issuance Settings</h3></div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <div style="padding: 16px; background: #F8F9FA; border-radius: 6px; border: 1px solid #E2E8F0;">
+                                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                                            <input type="checkbox" id="storeOnChain" checked style="margin: 0;">
+                                            <label for="storeOnChain" style="font-weight: 500; color: #1A202C; cursor: pointer;">Store on Blockchain (Polygon)</label>
+                                        </div>
+                                        <div style="display: flex; align-items: center; gap: 12px;">
+                                            <input type="checkbox" id="pinToIPFS" checked style="margin: 0;">
+                                            <label for="pinToIPFS" style="font-weight: 500; color: #1A202C; cursor: pointer;">Pin to IPFS</label>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            
-                            <div class="form-group">
-                                <label for="expirationDate" class="form-label">Expiration Date (Optional)</label>
-                                <input type="date" id="expirationDate" class="form-input">
-                                <div style="font-size: 12px; color: #718096; margin-top: 4px;">
-                                    Leave empty for permanent credentials
+                                <div class="form-group">
+                                    <label for="expirationDate" class="form-label">Expiration Date (Optional)</label>
+                                    <input type="date" id="expirationDate" class="form-input">
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    
-                    <div class="form-group mt-5" style="display: flex; gap: 12px; justify-content: flex-end;">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            <i class="fas fa-eye"></i>
-                            Preview
-                        </button>
-                    </div>
-                    </div>
-                </form>
+                        
+                        <div class="form-group mt-5" style="display: flex; gap: 12px; justify-content: flex-end;">
+                            <button type="submit" class="btn btn-primary btn-lg"><i class="fas fa-eye"></i> Preview & Process</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
-        
-       
+
+        <div id="successState" class="view-state hidden" style="max-width: 600px; margin: 0 auto; text-align: center;">
+            <h1 style="color: #311F5A; margin-bottom: 16px;">Credential Issued Successfully</h1>
+            <p style="color: #718096; margin-bottom: 32px;">Your academic academic credential has been signed and anchored to the ledger</p>
+            
+            <div id="credentialPreview" class="card" style="margin-bottom: 30px;"></div>
+            
+            <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px;">
+                <button onclick="CredentialDelivery.showDeliveryOptions()" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Deliver Credential
+                </button>
+                <button onclick="Issue.resetFormView()" class="btn btn-secondary">
+                    <i class="fas fa-plus"></i> Issue Another
+                </button>
+            </div>
+        </div>
     </main>
-    
-    <!-- Scripts -->
+
+    <div id="signingModal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h3>Unlock Identity Seal</h3>
+                <button onclick="document.getElementById('signingModal').style.display='none'" class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 14px; color: #718096; margin-bottom: 20px;">Upload your Institution Trust Identity Anchor file and key access phrase.</p>
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label class="form-label">Identity Keystore (.json) *</label>
+                    <input type="file" id="keystoreFile" class="form-input" accept=".json">
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label class="form-label">Passphrase *</label>
+                    <input type="password" id="signingPassword" class="form-input" placeholder="Enter password">
+                </div>
+                <button id="beginSigningBtn" onclick="Issue.unlockAndSign()" class="btn btn-primary" style="width: 100%;">Unlock & Execute Pipeline</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deliveryModal" class="modal" onclick="if(event.target === this) CredentialDelivery.closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 style="color: #311F5A; margin: 0;">Deliver Credential</h2>
+                <button onclick="CredentialDelivery.closeModal()" class="modal-close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="color: #718096; margin-bottom: 24px; text-align: center;">Share this credential verification package with the student</p>
+                <div class="delivery-tabs">
+                    <button onclick="CredentialDelivery.showTab('qr')" class="delivery-tab active" id="tabQR"><i class="fas fa-qrcode"></i> QR Code</button>
+                    <button onclick="CredentialDelivery.showTab('link')" class="delivery-tab" id="tabLink"><i class="fas fa-link"></i> Share Link</button>
+                </div>
+                
+                <div id="deliveryQR" class="delivery-content active">
+                    <div class="delivery-section" style="text-align: center;">
+                        <div id="qrCodeContainer"></div>
+                        <p style="font-size: 12px; color: #718096; margin-top: 12px;">Scan this code to verify academic credential contents instantly</p>
+                    </div>
+                </div>
+
+                <div id="deliveryLink" class="delivery-content">
+                    <div class="delivery-section">
+                        <label style="display: block; color: #311F5A; font-weight: 600; margin-bottom: 8px;">Verification Link</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="verificationLink" class="form-input" readonly style="flex: 1; font-family: monospace; font-size: 12px;">
+                            <button onclick="CredentialDelivery.copyLink()" class="btn btn-primary"><i class="fas fa-copy"></i> Copy</button>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+            <div class="modal-footer"><button onclick="CredentialDelivery.closeModal()" class="btn btn-secondary">Close</button></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
     <script src="../js/utils.js"></script>
     <script src="../js/auth.js"></script>
+    <script src="../js/credential-delivery.js"></script>
     <script src="../js/issue.js"></script>
     <script>
-        // Initialize page
         document.addEventListener('DOMContentLoaded', async function() {
-            // Load components
             await Utils.loadComponent('navbar', '../components/navbar.html');
             await Utils.loadComponent('sidebar', '../components/sidebar.html');
-            
-            // Initialize issue page
-            await Issue.init();
+            Issue.init();
         });
     </script>
 </body>

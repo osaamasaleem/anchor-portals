@@ -9,12 +9,12 @@
     <link rel="stylesheet" href="../../css/components.css">
     <link rel="stylesheet" href="../../css/pages.css">
     <link rel="stylesheet" href="../../css/utilities.css">
+    <script src="https://cdn.ethers.io/lib/ethers-5.2.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
     <div class="verifier-container">
-        <!-- Header -->
         <header class="verifier-header">
             <div class="verifier-header-content">
                 <div class="verifier-brand">
@@ -33,9 +33,7 @@
             </div>
         </header>
 
-        <!-- Main Content -->
         <main class="verifier-main">
-            <!-- Verification Input Section -->
             <div class="verification-input-section">
                 <div class="verification-card">
                     <h2 style="color: #311F5A; margin-bottom: 8px; text-align: center;">Verify Credential</h2>
@@ -53,7 +51,7 @@
                         </div>
                         <div class="verification-input-group">
                             <input type="text" id="verificationCode" class="form-input" 
-                                   placeholder="Enter verification code or transaction hash" 
+                                   placeholder="Enter verification code or paste VP Payload JSON" 
                                    style="font-family: monospace;">
                             <button onclick="Verifier.verifyCode()" class="btn btn-primary">
                                 <i class="fas fa-search"></i>
@@ -62,7 +60,6 @@
                         </div>
                     </div>
                     
-                    <!-- Progress Bar (hidden by default) -->
                     <div id="verificationProgress" class="verification-progress" style="display: none;">
                         <div class="progress-bar">
                             <div class="progress-fill" id="progressFill"></div>
@@ -74,10 +71,8 @@
                 </div>
             </div>
 
-            <!-- Content Area -->
             <div class="verifier-content-area" id="verifierContent" style="display: none;">
                 <div class="verifier-layout">
-                    <!-- Trust Checklist Sidebar -->
                     <aside class="trust-checklist">
                         <h3 style="color: #311F5A; margin-bottom: 20px; font-size: 18px;">
                             <i class="fas fa-shield-alt" style="margin-right: 8px;"></i>
@@ -125,9 +120,20 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div id="revocationProofArea" class="revocation-proof-box" style="display: none; margin-top: 25px; padding: 15px; background: #FFF5F5; border: 1px solid #FEB2B2; border-radius: 8px;">
+                            <h4 style="color: #C53030; margin-bottom: 8px; font-size: 15px;">
+                                <i class="fas fa-exclamation-triangle"></i> Verification Evidence
+                            </h4>
+                            <p style="font-size: 13px; color: #742A2A; margin-bottom: 10px;">
+                                This credential was revoked by the issuer on-chain.
+                            </p>
+                            <a id="txProofLink" href="#" target="_blank" style="color: #3182CE; font-weight: bold; font-size: 13px; text-decoration: underline;">
+                                <i class="fas fa-external-link-alt"></i> View Revocation Transaction
+                            </a>
+                        </div>
                     </aside>
 
-                    <!-- Main Credential Display -->
                     <div class="credential-display">
                         <div class="credential-card">
                             <div class="credential-header-display">
@@ -140,14 +146,13 @@
                                 </div>
                             </div>
                             
-                            <!-- Trust Badge -->
                             <div class="trust-badge" id="trustBadge">
                                 <div class="trust-badge-content">
                                     <div class="trust-badge-icon">
                                         <i class="fas fa-shield-check"></i>
                                     </div>
                                     <div class="trust-badge-info">
-                                        <div class="trust-badge-name" id="trustBadgeName">Foundation University</div>
+                                        <div class="trust-badge-name" id="trustBadgeName">Authorized Institution</div>
                                         <div class="trust-badge-status">
                                             <i class="fas fa-check-circle"></i>
                                             <span>Verified Issuer</span>
@@ -160,7 +165,6 @@
                                 </button>
                             </div>
                             
-                            <!-- DID View (hidden by default) -->
                             <div class="did-view" id="didView" style="display: none;">
                                 <div class="did-view-header">
                                     <h4 style="color: #311F5A; margin: 0; font-size: 14px;">
@@ -193,7 +197,6 @@
                                 </div>
                             </div>
                             
-                            <!-- Student Profile -->
                             <div class="student-profile-section">
                                 <div class="student-avatar" id="studentAvatar">
                                     <span id="avatarInitial">S</span>
@@ -204,7 +207,6 @@
                                 </div>
                             </div>
                             
-                            <!-- Academic Information -->
                             <div class="academic-info-grid">
                                 <div class="info-card">
                                     <div class="info-label">Degree Title</div>
@@ -224,7 +226,6 @@
                                 </div>
                             </div>
                             
-                            <!-- Issuance Metadata -->
                             <div class="metadata-section">
                                 <h4 style="color: #311F5A; margin-bottom: 16px; font-size: 16px;">
                                     <i class="fas fa-info-circle" style="margin-right: 8px;"></i>
@@ -249,7 +250,6 @@
                     </div>
                 </div>
 
-                <!-- Technical Transparency Section -->
                 <div class="technical-section">
                     <div class="technical-header">
                         <h4 style="color: #311F5A; margin: 0; font-size: 16px;">
@@ -282,7 +282,6 @@
             </div>
         </main>
 
-        <!-- Footer -->
         <footer class="verifier-footer">
             <button onclick="Verifier.clearAndExit()" class="btn btn-secondary">
                 <i class="fas fa-times" style="margin-right: 8px;"></i>
@@ -927,6 +926,8 @@
         }
     </style>
     
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    
     <script src="../../js/utils.js"></script>
     <script src="../../js/verifier.js"></script>
     <script>
@@ -937,4 +938,3 @@
     </script>
 </body>
 </html>
-

@@ -14,7 +14,6 @@
 </head>
 <body>
     <div id="navbar"></div>
-    
     <div id="sidebar"></div>
     
     <main class="main-content">
@@ -26,19 +25,16 @@
             <div class="dashboard-actions">
                 <div class="flex gap-md">
                     <button onclick="Dashboard.refreshData()" class="btn btn-secondary">
-                        <i class="fas fa-sync-alt"></i>
-                        Refresh
+                        <i class="fas fa-sync-alt"></i> Refresh Log Trace
                     </button>
                     <button onclick="Dashboard.exportData()" class="btn btn-outline">
-                        <i class="fas fa-download"></i>
-                        Export
+                        <i class="fas fa-download"></i> Export Inventory
                     </button>
                 </div>
             </div>
         </div>
         
-        <div class="stats-grid" id="statsGrid">
-            </div>
+        <div class="stats-grid" id="statsGrid"></div>
         
         <div class="card">
             <div class="card-header">
@@ -53,7 +49,7 @@
                                 <th>Degree</th>
                                 <th>Date</th>
                                 <th>Status</th>
-                                <th>Transaction</th>
+                                <th>Transaction Hash</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -64,12 +60,8 @@
             </div>
             <div class="card-footer">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 14px; color: #718096;">
-                        Showing last 10 activities
-                    </span>
-                    <a href="registry.html" class="btn btn-sm btn-outline">
-                        View All Records
-                    </a>
+                    <span style="font-size: 14px; color: #718096;">Showing last 10 historical record entries indexes.</span>
+                    <a href="registry.html" class="btn btn-sm btn-outline">View Complete Central Registry</a>
                 </div>
             </div>
         </div>
@@ -80,43 +72,24 @@
                     <h3>Issuance Trends</h3>
                 </div>
                 <div class="card-body">
-                    <div style="height: 200px; background: #F8F9FA; border-radius: 6px; 
-                                display: flex; align-items: center; justify-content: center; 
-                                color: #718096;">
-                        Chart: Monthly Issuance (Placeholder)
+                    <div style="height: 200px; background: #F8F9FA; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #718096; font-weight: 500; font-size: 13px;">
+                        <i class="fas fa-chart-line" style="margin-right: 8px; color:#311F5A;"></i> Live Audit Logs Synchronization Active
                     </div>
                 </div>
             </div>
             
             <div class="card">
                 <div class="card-header">
-                    <h3>Top Degrees</h3>
+                    <h3>Top Degrees Distributions</h3>
                 </div>
                 <div class="card-body">
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <span class="info-label">BS Computer Science</span>
-                            <span class="info-value">420</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">BBA</span>
-                            <span class="info-value">380</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">BS Software Engineering</span>
-                            <span class="info-value">250</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">MS Computer Science</span>
-                            <span class="info-value">120</span>
-                        </div>
-                    </div>
+                    <div class="info-grid"></div>
                 </div>
             </div>
             
             <div class="card">
                 <div class="card-header">
-                    <h3>System Status</h3>
+                    <h3>System Status Validation</h3>
                 </div>
                 <div class="card-body">
                     <div class="info-grid">
@@ -125,16 +98,16 @@
                             <span class="badge badge-success">Active</span>
                         </div>
                         <div class="info-item">
-                            <span class="info-label">Smart Contract</span>
-                            <span class="badge badge-success">Connected</span>
+                            <span class="info-label">Smart Contract Address</span>
+                            <span class="badge badge-success" style="font-size: 11px;">0x8A7d...8974</span>
                         </div>
                         <div class="info-item">
-                            <span class="info-label">IPFS Gateway</span>
-                            <span class="badge badge-success">Online</span>
+                            <span class="info-label">IPFS Gateway Network</span>
+                            <span class="badge badge-success">Pinata Online</span>
                         </div>
                         <div class="info-item">
-                            <span class="info-label">Last Sync</span>
-                            <span class="info-value">Just now</span>
+                            <span class="info-label">Last Sync Execution</span>
+                            <span class="info-value" style="font-size: 12px; font-weight: 600; color: #718096;">Just now</span>
                         </div>
                     </div>
                 </div>
@@ -146,16 +119,9 @@
     <script src="../js/auth.js"></script>
     <script src="../js/dashboard.js"></script>
     <script>
-
-
-
         document.addEventListener('DOMContentLoaded', async function() {
-            // 1. Load Components
             await Utils.loadComponent('navbar', '../components/navbar.html');
             await Utils.loadComponent('sidebar', '../components/sidebar.html');
-            
-            // 2. Initialize dashboard logic
-            // This pulls data from localStorage.getItem('issuer_user')
             await Dashboard.init();
         });
     </script>

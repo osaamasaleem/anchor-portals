@@ -152,50 +152,36 @@
     <script src="../js/credential-delivery.js"></script>
     <script>
         // Initialize page
-        document.addEventListener('DOMContentLoaded', async function() {
-            // Load components
-            await Utils.loadComponent('navbar', '../components/navbar.html');
-            await Utils.loadComponent('sidebar', '../components/sidebar.html');
-            
-            // Check authentication
-            if (!Auth.requireAuth()) return;
-            
-            const user = Auth.getCurrentUser();
-            Utils.updateUserInfo(user);
-            Utils.initSidebarActiveState();
-            
-            // Load credential data from URL params or localStorage
-            const urlParams = new URLSearchParams(window.location.search);
-            const txHash = urlParams.get('txHash');
-            const ipfsHash = urlParams.get('ipfsHash');
-            const studentName = urlParams.get('studentName');
-            
-            if (txHash) {
-                // Load credential from localStorage
-                const credentials = JSON.parse(localStorage.getItem('issued_credentials') || '[]');
-                const credential = credentials.find(c => c.txHash === txHash);
-                
-                if (credential) {
-                    displayCredential(credential);
-                } else {
-                    displayCredential({
-                        fullName: studentName || 'Student',
-                        degreeTitle: 'Degree',
-                        gpa: 'N/A',
-                        graduationDate: new Date().toISOString(),
-                        txHash: txHash,
-                        ipfsHash: ipfsHash || 'N/A'
-                    });
-                }
-            } else {
-                // Show placeholder
-                document.getElementById('credentialPreview').innerHTML = `
-                    <div class="card-body">
-                        <p>No credential data found. Please issue a credential first.</p>
-                    </div>
-                `;
-            }
-        });
+       document.addEventListener('DOMContentLoaded', async function() {
+    // 1. Standard UI Loads
+    await Utils.loadComponent('navbar', '../components/navbar.html');
+    await Utils.loadComponent('sidebar', '../components/sidebar.html');
+
+    // 2. Read the automated data from the URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const ipfsHash = urlParams.get('ipfsHash');
+    
+    if (ipfsHash) {
+        // Construct a display object from the URL and Session
+        const credential = {
+            fullName: urlParams.get('studentName'),
+            degreeTitle: urlParams.get('degreeTitle'),
+            ipfsHash: ipfsHash,
+            txHash: urlParams.get('txHash'),
+            graduationDate: new Date().toISOString(), // Or pull from session
+            status: 'Valid'
+        };
+        
+        displayCredential(credential);
+    } else {
+        // Fallback if someone just types the URL manually
+        document.getElementById('credentialPreview').innerHTML = `
+            <div class="card-body">
+                <p>No active session found. Please issue a degree from the dashboard.</p>
+            </div>
+        `;
+    }
+});
         
         function displayCredential(credential) {
             // Initialize credential delivery with this credential
