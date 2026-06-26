@@ -26,7 +26,7 @@ This repo houses the **frontend portals**:
 
 <table>
   <tr>
-    <td align="center"><img src="screenshots/Login/Issuer Login.png" width="280"/><br/><sub>Issuer Login</sub></td>
+    <td align="center"><img src="Signup Screen.png" width="280"/><br/><sub>Issuer Signup</sub></td>
     <td align="center"><img src="screenshots/Issuer Side Dashboard.png" width="280"/><br/><sub>Dashboard</sub></td>
   </tr>
   <tr>
