@@ -8,7 +8,7 @@ This repository contains the web-based portals for the Anchor ecosystem — a la
 
 ## Overview
 
-Anchor is a decentralized academic credential system built on the **Polygon Amoy Testnet**, using **W3C Verifiable Credentials** and **IPFS** for tamper-proof, privacy-preserving certificate issuance and verification — without relying on any central authority.
+Anchor is a decentralized academic credential system built on the **Polygon Amoy Testnet**, using **W3C Verifiable Credentials** for tamper-proof, privacy-preserving certificate issuance and verification — without relying on any central authority.
 
 This repo houses the **frontend portals**:
 
@@ -17,6 +17,36 @@ This repo houses the **frontend portals**:
 | Landing Page (`index.html`) | Entry point — directs users to the Issuer or Verifier portal |
 | Issuer Portal (`admin-portal/`) | University-side interface to issue credentials to graduates |
 | Verifier Portal (`verifier-portal/`) | Employer/third-party interface to scan and verify credentials via QR code |
+
+---
+
+## Screenshots
+
+### Issuer Portal
+
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/Login/Issuer Login.png" width="280"/><br/><sub>Issuer Login</sub></td>
+    <td align="center"><img src="screenshots/Issuer Side Dashboard.png" width="280"/><br/><sub>Dashboard</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/Issue Credential Screen.png" width="280"/><br/><sub>Issue Credential</sub></td>
+    <td align="center"><img src="screenshots/Successful Issuance Screen.png" width="280"/><br/><sub>Successful Issuance</sub></td>
+  </tr>
+</table>
+
+### Verifier Portal
+
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/Verifier Welcome Page.png" width="280"/><br/><sub>Welcome Page</sub></td>
+    <td align="center"><img src="screenshots/Verifier Page.png" width="280"/><br/><sub>QR Scan Page</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/Verifier Details1.png" width="280"/><br/><sub>Verification Result</sub></td>
+    <td align="center"><img src="screenshots/Verifier Details2.png" width="280"/><br/><sub>Credential Details</sub></td>
+  </tr>
+</table>
 
 ---
 
@@ -118,7 +148,7 @@ const API_BASE_URL = "http://localhost:5000"; // or your deployed URL
 
 ## Project Context
 
-Anchor is a Final Year Project developed at **Foundation University Islamabad (FUSST Campus)** for the BS Information Technology program. It addresses the problem of credential fraud and slow manual verification in academic institutions by leveraging blockchain immutability and decentralized identity standards.
+Anchor is a Final Year Project developed at **Foundation University Islamabad (FUSST Campus)** for the BS Information Technology program. It addresses credential fraud and slow manual verification in academic institutions by leveraging blockchain immutability and decentralized identity standards.
 
 ---
 
